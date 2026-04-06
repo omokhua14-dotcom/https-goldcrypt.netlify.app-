@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PitchElite — Premium Football Tickets</title>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#B8973A;--gold-l:#D4AF55;--dark:#0A0C10;--navy:#0F1623;
+  --surf:#161C28;--muted:#8B95A8;--text:#E8EDF5;
+  --border:rgba(184,151,58,.22);--green:#1D9E75;--red:#E24B4A;--amber:#F59E0B;
+}
+html{font-size:16px}
+body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+button,select,input{font-family:'DM Sans',sans-serif}
+.hide{display:none!important}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;
+    border-bottom:.5px solid var(--border);background:rgba(10,12,16,.97);
+    position:sticky;top:0;z-index:100;gap:.75rem;flex-wrap:wrap}
+.logo{font-family:'Playfair Display',serif;font-size:1.2rem;letter-spacing:.05em;
+      color:#fff;cursor:pointer;white-space:nowrap;user-select:none}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:1.4rem;list-style:none}
+.nav-links a{font-size:.76rem;color:var(--muted);letter-spacing:.07em;
+             text-transform:uppercase;cursor:pointer;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.nav-right{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-left:auto}
+.btn-o{padding:.42rem .95rem;border:.5px solid var(--gold);color:var(--gold);background:none;
+       font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+       border-radius:2px;transition:all .2s;white-space:nowrap}
+.btn-o:hover{background:var(--gold);color:#000}
+.btn-p{padding:.42rem .95rem;border:none;color:#000;background:var(--gold);
+       font-size:.76rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+       cursor:pointer;border-radius:2px;transition:all .2s;white-space:nowrap}
+.btn-p:hover{background:var(--gold-l)}
+.cart-btn{position:relative;padding:.4rem .68rem;border:.5px solid var(--border);
+          background:none;color:var(--text);cursor:pointer;border-radius:2px;
+          font-size:.88rem;transition:all .2s}
+.cart-btn:hover{border-color:var(--gold)}
+.cbadge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#000;
+        font-size:.56rem;font-weight:700;width:15px;height:15px;border-radius:50%;
+        display:flex;align-items:center;justify-content:center}
+.upill{display:flex;align-items:center;gap:.4rem;padding:.26rem .65rem;
+       border:.5px solid var(--border);border-radius:20px;font-size:.74rem;
+       color:var(--muted);cursor:pointer;transition:all .2s}
+.upill:hover{border-color:var(--gold)}
+.upill .un{color:var(--gold);font-weight:500}
+
+/* HERO */
+.hero{padding:4.5rem 2rem 3rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(184,151,58,.07),transparent 70%)}
+.eyebrow{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,5vw,3.4rem);
+         line-height:1.1;color:#fff;margin-bottom:1rem}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero-sub{font-size:.92rem;color:var(--muted);max-width:450px;margin:0 auto 2rem;line-height:1.7;font-weight:300}
+.search-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;
+            background:var(--navy);border:.5px solid var(--border);border-radius:3px;
+            padding:.42rem;max-width:740px;margin:0 auto}
+.search-bar select{background:none;border:none;color:var(--text);font-size:.84rem;
+                   padding:.3rem .65rem;outline:none;flex:1;min-width:95px;cursor:pointer}
+.search-bar select option{background:var(--navy)}
+.sdiv{width:.5px;height:20px;background:var(--border);flex-shrink:0}
+
+/* TRUST */
+.trust-bar{border-top:.5px solid var(--border);border-bottom:.5px solid var(--border);
+           padding:1.15rem 2rem;display:flex;justify-content:center;flex-wrap:wrap;
+           gap:1rem 2.5rem;background:var(--navy)}
+.trust-item{display:flex;flex-direction:column;align-items:center;gap:2px}
+.trust-val{font-family:'Playfair Display',serif;font-size:1.2rem;color:#fff}
+.trust-lbl{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* FEATURED */
+.featured-wrap{padding:2.5rem 2rem 0}
+.featured{background:var(--navy);border:.5px solid var(--gold);border-radius:4px;
+          padding:1.6rem;display:flex;align-items:center;justify-content:space-between;
+          gap:2rem;position:relative;overflow:hidden;flex-wrap:wrap}
+.featured::after{content:'FEATURED';position:absolute;top:.8rem;right:1.1rem;
+                 font-size:.58rem;letter-spacing:.15em;color:var(--gold);opacity:.7}
+.feat-info{flex:1;min-width:180px}
+.feat-eye{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+.feat-title{font-family:'Playfair Display',serif;font-size:1.35rem;margin-bottom:.5rem}
+.feat-sub{font-size:.77rem;color:var(--muted);line-height:1.6}
+.feat-right{text-align:right;flex-shrink:0}
+.feat-from{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.18rem}
+.feat-price{font-family:'Playfair Display',serif;font-size:1.9rem;line-height:1}
+.feat-psub{font-size:.67rem;color:var(--muted);margin-bottom:.8rem}
+
+/* SECTION */
+.section{padding:2.4rem 2rem}
+.sec-hdr{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.35rem;flex-wrap:wrap;gap:.5rem}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.4rem}
+.tabs{display:flex;border-bottom:.5px solid var(--border);margin-bottom:1.6rem;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:.46rem .9rem;font-size:.73rem;letter-spacing:.06em;text-transform:uppercase;
+     color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+     background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap;transition:all .2s}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* MATCH CARDS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:.95rem}
+.mcard{background:var(--navy);border:.5px solid var(--border);border-radius:4px;
+       overflow:hidden;cursor:pointer;transition:all .25s}
+.mcard:hover{border-color:rgba(184,151,58,.5);transform:translateY(-2px)}
+.mcard:hover .cta-sm{background:var(--gold);color:#000}
+.mc-top{display:flex;align-items:center;justify-content:space-between;
+        padding:.57rem .92rem;border-bottom:.5px solid rgba(184,151,58,.1)}
+.comp-badge{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.mc-date{font-size:.63rem;color:var(--muted)}
+.mc-body{padding:1.05rem .92rem}
+.matchup{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.9rem}
+.team{display:flex;flex-direction:column;align-items:center;gap:.3rem;flex:1}
+.crest{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+       justify-content:center;font-size:.74rem;font-weight:700;border:.5px solid}
+.tname{font-size:.73rem;color:var(--text);text-align:center;font-weight:500;line-height:1.3}
+.vs{font-family:'Playfair Display',serif;font-size:.88rem;color:var(--muted);flex-shrink:0}
+.mc-meta{display:flex;gap:.85rem;margin-bottom:.9rem;flex-wrap:wrap}
+.ml{font-size:.6rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.mv{font-size:.75rem;color:var(--text);font-weight:500}
+.mc-foot{display:flex;align-items:center;justify-content:space-between;
+         border-top:.5px solid rgba(255,255,255,.05);padding-top:.75rem}
+.pl{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pv{font-family:'Playfair Display',serif;font-size:1.08rem}
+.avail-low{font-size:.62rem;color:var(--amber)}
+.avail-ok{font-size:.62rem;color:var(--muted)}
+.cta-sm{padding:.36rem .88rem;background:none;border:.5px solid var(--gold);
+        color:var(--gold);font-size:.69rem;letter-spacing:.07em;text-transform:uppercase;
+        cursor:pointer;border-radius:2px;transition:all .2s}
+
+/* VIP */
+.vip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:.95rem}
+.vip-card{background:var(--navy);border:.5px solid var(--border);border-radius:4px;overflow:hidden;transition:all .25s}
+.vip-card:hover{border-color:rgba(184,151,58,.4);transform:translateY(-2px)}
+.vip-card.prem{border-color:var(--gold)}
+.vip-banner{height:88px;display:flex;align-items:center;justify-content:center;position:relative}
+.vib{position:absolute;top:.55rem;right:.62rem;font-size:.6rem;letter-spacing:.1em;
+     text-transform:uppercase;padding:.17rem .5rem;border-radius:2px;font-weight:500}
+.vib-pop{background:rgba(184,151,58,.14);color:var(--gold);border:.5px solid rgba(184,151,58,.3)}
+.vib-ex{background:rgba(29,158,117,.1);color:var(--green);border:.5px solid rgba(29,158,117,.25)}
+.vip-body{padding:1.05rem}
+.vip-name{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:.3rem}
+.vip-desc{font-size:.75rem;color:var(--muted);line-height:1.6;margin-bottom:.8rem}
+.vip-perks{list-style:none;margin-bottom:.85rem;display:flex;flex-direction:column;gap:.28rem}
+.vip-perks li{font-size:.73rem;color:var(--muted);padding-left:.95rem;position:relative}
+.vip-perks li::before{content:'✓';position:absolute;left:0;color:var(--gold);font-size:.67rem}
+.vip-foot{display:flex;align-items:center;justify-content:space-between;
+          border-top:.5px solid rgba(255,255,255,.05);padding-top:.82rem}
+.vip-price{font-family:'Playfair Display',serif;font-size:1.1rem}
+.vip-price span{font-size:.67rem;font-family:'DM Sans',sans-serif;color:var(--muted)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);
+         z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--navy);border:.5px solid var(--border);border-radius:6px;
+       width:min(720px,100%);max-height:92vh;overflow-y:auto}
+.mhdr{display:flex;align-items:flex-start;justify-content:space-between;
+      padding:1.1rem 1.45rem;border-bottom:.5px solid var(--border);gap:1rem;
+      position:sticky;top:0;background:var(--navy);z-index:10}
+.mhdr-info{flex:1}
+.mhdr-comp{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem}
+.mhdr-title{font-family:'Playfair Display',serif;font-size:1.12rem}
+.mhdr-meta{font-size:.71rem;color:var(--muted);margin-top:.17rem}
+.mcls{background:none;border:none;color:var(--muted);font-size:1.25rem;
+      cursor:pointer;line-height:1;flex-shrink:0;padding:.2rem;transition:color .2s}
+.mcls:hover{color:var(--text)}
+.mbody{padding:1.35rem}
+.steps{display:flex;border-bottom:.5px solid var(--border);margin-bottom:1.35rem;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step-btn{padding:.44rem .88rem;font-size:.69rem;letter-spacing:.06em;text-transform:uppercase;
+          color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;
+          cursor:default;white-space:nowrap;transition:all .2s}
+.step-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.step-btn.done{color:rgba(184,151,58,.55)}
+.step-panel{display:none}
+.step-panel.active{display:block}
+
+/* STANDS */
+.stands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:.62rem;margin-bottom:1rem}
+.stand{background:var(--surf);border:.5px solid var(--border);border-radius:2px;
+       padding:.75rem;cursor:pointer;transition:all .2s;text-align:center}
+.stand:hover,.stand.sel{border-color:var(--gold);background:rgba(184,151,58,.07)}
+.sname{font-size:.73rem;font-weight:500;margin-bottom:.18rem}
+.sprice{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gold)}
+.savail{font-size:.61rem;color:var(--muted);margin-top:.14rem}
+
+/* SEAT MAP */
+.seat-map-wrap{border:.5px solid var(--border);border-radius:4px;overflow:hidden;
+               margin-bottom:1rem;background:var(--surf)}
+.seat-map-wrap svg{display:block;width:100%;height:auto}
+.map-legend{display:flex;gap:.85rem;flex-wrap:wrap;margin-bottom:1rem}
+.map-key{display:flex;align-items:center;gap:.38rem;font-size:.7rem;color:var(--muted)}
+.map-dot{width:11px;height:11px;border-radius:2px;flex-shrink:0}
+
+/* QTY */
+.qty-row{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.qty-lbl{font-size:.73rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;min-width:62px}
+.qty-ctrl{display:flex;align-items:center;gap:.6rem}
+.qbtn{width:28px;height:28px;border:.5px solid var(--border);background:none;color:var(--text);
+      font-size:1rem;cursor:pointer;border-radius:2px;transition:all .2s;
+      display:flex;align-items:center;justify-content:center}
+.qbtn:hover{border-color:var(--gold);color:var(--gold)}
+.qval{font-size:.9rem;font-weight:500;min-width:18px;text-align:center}
+
+/* SUMMARY */
+.summary{background:var(--surf);border:.5px solid var(--border);border-radius:3px;padding:.95rem;margin-bottom:1rem}
+.sum-row{display:flex;justify-content:space-between;font-size:.79rem;margin-bottom:.36rem;color:var(--muted)}
+.sum-row.tot{font-size:.9rem;font-weight:500;color:var(--text);
+             border-top:.5px solid var(--border);padding-top:.58rem;margin-top:.58rem;margin-bottom:0}
+
+/* PAYMENT METHODS */
+.pay-methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;margin-bottom:1.1rem}
+.pm{background:var(--surf);border:.5px solid var(--border);border-radius:3px;
+    padding:.65rem .5rem;cursor:pointer;transition:all .2s;text-align:center}
+.pm:hover,.pm.sel{border-color:var(--gold);background:rgba(184,151,58,.07)}
+.pm.unavail{opacity:.35;pointer-events:none}
+.pm-icon{font-size:1.2rem;margin-bottom:.28rem;display:block}
+.pm-name{font-size:.68rem;font-weight:500;color:var(--text)}
+.pm-note{font-size:.58rem;color:var(--muted);margin-top:.08rem}
+.gw-info{background:rgba(29,158,117,.06);border:.5px solid rgba(29,158,117,.2);
+         border-radius:3px;padding:.65rem .9rem;font-size:.75rem;color:var(--muted);
+         margin-bottom:.9rem;line-height:1.6}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.68rem;margin-bottom:.68rem}
+.form-row.full{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:.26rem}
+.field label{font-size:.67rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select{background:var(--surf);border:.5px solid var(--border);
+  color:var(--text);padding:.5rem .8rem;border-radius:2px;font-size:.85rem;
+  outline:none;transition:border-color .2s;width:100%}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.field input::placeholder{color:rgba(139,149,168,.4)}
+.field select option{background:var(--navy)}
+.ferr{font-size:.7rem;color:var(--red);margin-top:.18rem;display:none}
+
+/* CONFIRM */
+.confirm-box{text-align:center;padding:1.4rem 1rem}
+.confirm-icon{width:50px;height:50px;background:rgba(29,158,117,.1);border:.5px solid var(--green);
+              border-radius:50%;display:flex;align-items:center;justify-content:center;
+              margin:0 auto .95rem;font-size:1.25rem;color:var(--green)}
+.confirm-title{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:.4rem}
+.confirm-sub{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:1rem}
+.ticket-ref{font-size:.78rem;background:var(--surf);border:.5px solid var(--border);
+            border-radius:3px;padding:.52rem .95rem;display:inline-block;
+            color:var(--gold);letter-spacing:.12em;margin-bottom:1rem}
+
+/* MY TICKETS */
+.tkt-list{display:flex;flex-direction:column;gap:.88rem}
+.tkt{background:var(--navy);border:.5px solid var(--border);border-radius:4px;overflow:hidden;transition:border-color .2s}
+.tkt:hover{border-color:rgba(184,151,58,.35)}
+.tkt-top{display:flex;align-items:flex-start;gap:1rem;padding:1.05rem;flex-wrap:wrap}
+.tkt-qr{flex-shrink:0;width:70px;height:70px;background:var(--surf);border-radius:3px;overflow:hidden}
+.tkt-info{flex:1;min-width:140px}
+.tkt-comp{font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem}
+.tkt-match{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:.2rem}
+.tkt-meta{font-size:.74rem;color:var(--muted);line-height:1.6}
+.tkt-side{display:flex;flex-direction:column;gap:.42rem;align-items:flex-end;flex-shrink:0}
+.tkt-status{font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;
+            padding:.17rem .52rem;border-radius:2px;font-weight:500}
+.st-active{background:rgba(29,158,117,.08);color:var(--green);border:.5px solid rgba(29,158,117,.25)}
+.st-used{background:rgba(139,149,168,.08);color:var(--muted);border:.5px solid var(--border)}
+.st-pending{background:rgba(245,158,11,.08);color:var(--amber);border:.5px solid rgba(245,158,11,.25)}
+.tkt-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;
+         padding:.52rem 1.05rem;background:rgba(184,151,58,.03);border-top:.5px solid rgba(184,151,58,.1)}
+.tsi{display:flex;flex-direction:column;gap:1px}
+.tsi-l{font-size:.59rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tsi-v{font-size:.78rem;color:var(--text);font-weight:500}
+.tkt-ref{font-size:.68rem;color:var(--muted);letter-spacing:.08em}
+.dl-btn{padding:.35rem .82rem;background:none;border:.5px solid var(--gold);color:var(--gold);
+        font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+        border-radius:2px;transition:all .2s}
+.dl-btn:hover{background:var(--gold);color:#000}
+
+/* AUTH MODAL */
+.auth-tabs{display:flex;border-bottom:.5px solid var(--border);margin-bottom:1.4rem}
+.auth-tab{padding:.46rem 1.15rem;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+          color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;
+          cursor:pointer;transition:all .2s}
+.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.auth-panel{display:none}
+.auth-panel.active{display:block}
+
+/* EMPTY */
+.empty{text-align:center;padding:3.5rem 2rem}
+.empty-icon{font-size:2rem;margin-bottom:.8rem;opacity:.35}
+.empty-t{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:.4rem;color:var(--muted)}
+.empty-s{font-size:.8rem;color:var(--muted);line-height:1.6}
+
+/* BIG BUTTON */
+.big-btn{width:100%;padding:.8rem;background:var(--gold);color:#000;font-size:.85rem;font-weight:500;
+         letter-spacing:.08em;text-transform:uppercase;border:none;cursor:pointer;
+         border-radius:2px;transition:all .2s;margin-top:.2rem}
+.big-btn:hover{background:var(--gold-l)}
+.big-btn:disabled{opacity:.4;cursor:not-allowed}
+.back-btn{width:100%;padding:.52rem;background:none;border:.5px solid var(--border);
+          color:var(--muted);font-size:.75rem;cursor:pointer;border-radius:2px;
+          margin-top:.42rem;letter-spacing:.06em;text-transform:uppercase;transition:all .2s}
+.back-btn:hover{border-color:var(--muted)}
+
+/* NOTIF */
+.notif{position:fixed;bottom:1.4rem;right:1.4rem;background:var(--navy);
+       border:.5px solid var(--gold);border-radius:4px;padding:.78rem 1.15rem;
+       font-size:.79rem;color:var(--text);opacity:0;transform:translateY(8px);
+       transition:all .3s;z-index:600;pointer-events:none;max-width:270px;line-height:1.5}
+.notif.show{opacity:1;transform:translateY(0)}
+.notif.err{border-color:var(--red)}
+.notif.ok{border-color:var(--green)}
+footer{border-top:.5px solid var(--border);padding:1.6rem 2rem;text-align:center;
+       color:var(--muted);font-size:.72rem;letter-spacing:.06em;background:var(--navy)}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  nav{padding:.8rem 1rem}
+  .nav-links{display:none}
+  .hero{padding:2.8rem 1rem 2rem}
+  .section,.featured-wrap{padding-left:1rem;padding-right:1rem}
+  .featured{flex-direction:column}
+  .feat-right{text-align:left;width:100%}
+  .stands-grid{grid-template-columns:repeat(2,1fr)}
+  .pay-methods{grid-template-columns:repeat(3,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .tkt-side{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .mbody{padding:1rem}
+  .steps{overflow-x:auto}
+}
+@media(max-width:400px){
+  .stands-grid{grid-template-columns:1fr}
+  .pay-methods{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ HOME PAGE ═══════ -->
+<div id="page-home" class="page active">
+  <nav>
+    <div class="logo" onclick="goPage('home')">Pitch<span>Elite</span></div>
+    <ul class="nav-links">
+      <li><a class="active" onclick="goPage('home')">Fixtures</a></li>
+      <li><a onclick="goPage('vip')">Hospitality</a></li>
+      <li><a onclick="goPage('tickets')">My Tickets</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="goPage('tickets')">🎟 <span id="cbadge" class="cbadge hide">0</span></button>
+      <div id="ua-home">
+        <button class="btn-o" onclick="openAuth('login')">Sign In</button>
+        <button class="btn-p" onclick="openAuth('register')">Register</button>
+      </div>
+      <div id="up-home" class="hide">
+        <div class="upill" onclick="logout()">
+          <span class="un" id="un-home"></span>
+          <span style="font-size:.65rem;color:var(--muted)">Sign out</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <p class="eyebrow">Premier League &amp; Champions League</p>
+    <h1>Experience Football<br>at its <em>Finest</em></h1>
+    <p class="hero-sub">Curated access to the most prestigious matches in European football. Premium seats, guaranteed authentic.</p>
+    <div class="search-bar">
+      <select id="f-comp" onchange="renderCards()">
+        <option value="">All Competitions</option>
+        <option value="pl">Premier League</option>
+        <option value="ucl">Champions League</option>
+        <option value="ll">La Liga</option>
+        <option value="bl">Bundesliga</option>
+      </select>
+      <div class="sdiv"></div>
+      <select id="f-month" onchange="renderCards()">
+        <option value="">All Dates</option>
+        <option value="Apr">April 2026</option>
+        <option value="May">May 2026</option>
+      </select>
+      <div class="sdiv"></div>
+      <select id="f-price" onchange="renderCards()">
+        <option value="">Any Price</option>
+        <option value="low">Under £100</option>
+        <option value="mid">£100–£200</option>
+        <option value="high">£200+</option>
+      </select>
+      <div class="sdiv"></div>
+      <select id="f-sort" onchange="renderCards()">
+        <option value="date">Sort: Date</option>
+        <option value="price-asc">Price: Low–High</option>
+        <option value="price-desc">Price: High–Low</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="trust-bar">
+    <div class="trust-item"><span class="trust-val">50K+</span><span class="trust-lbl">Tickets Sold</span></div>
+    <div class="trust-item"><span class="trust-val">100%</span><span class="trust-lbl">Authentic</span></div>
+    <div class="trust-item"><span class="trust-val">4.9★</span><span class="trust-lbl">Rating</span></div>
+    <div class="trust-item"><span class="trust-val">24/7</span><span class="trust-lbl">Support</span></div>
+  </div>
+
+  <div class="featured-wrap">
+    <div class="featured">
+      <div class="feat-info">
+        <p class="feat-eye">Champions League — Semi Final</p>
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.35rem;margin-bottom:.5rem">Real Madrid vs Arsenal</h2>
+        <p class="feat-sub">Wembley Stadium &nbsp;·&nbsp; 29 April 2026, 20:00 KO<br>Limited hospitality packages remaining</p>
+      </div>
+      <div class="feat-right">
+        <p class="feat-from">From</p>
+        <p class="feat-price">£285</p>
+        <p class="feat-psub">per ticket</p>
+        <button class="btn-p" onclick="openBooking(0)">Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-hdr">
+      <h2 class="sec-title">Upcoming Fixtures</h2>
+      <span id="results-count" style="font-size:.73rem;color:var(--muted)"></span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'all')">All</button>
+      <button class="tab" onclick="switchTab(this,'pl')">Premier League</button>
+      <button class="tab" onclick="switchTab(this,'ucl')">Champions League</button>
+      <button class="tab" onclick="switchTab(this,'ll')">La Liga</button>
+      <button class="tab" onclick="switchTab(this,'bl')">Bundesliga</button>
+    </div>
+    <div class="grid" id="matches-grid"></div>
+    <div id="no-results" class="hide empty">
+      <div class="empty-icon">🔍</div>
+      <p class="empty-t">No matches found</p>
+      <p class="empty-s">Try adjusting your filters.</p>
+    </div>
+  </div>
+  <footer>© 2026 PitchElite · Premium Football Tickets · All rights reserved</footer>
+</div>
+
+<!-- ═══════ VIP PAGE ═══════ -->
+<div id="page-vip" class="page">
+  <nav>
+    <div class="logo" onclick="goPage('home')">Pitch<span>Elite</span></div>
+    <ul class="nav-links">
+      <li><a onclick="goPage('home')">Fixtures</a></li>
+      <li><a class="active" onclick="goPage('vip')">Hospitality</a></li>
+      <li><a onclick="goPage('tickets')">My Tickets</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="goPage('tickets')">🎟 <span id="cbadge2" class="cbadge hide">0</span></button>
+      <div id="ua-vip">
+        <button class="btn-o" onclick="openAuth('login')">Sign In</button>
+        <button class="btn-p" onclick="openAuth('register')">Register</button>
+      </div>
+      <div id="up-vip" class="hide">
+        <div class="upill" onclick="logout()"><span class="un" id="un-vip"></span><span style="font-size:.65rem;color:var(--muted)">Sign out</span></div>
+      </div>
+    </div>
+  </nav>
+  <div class="section">
+    <div class="sec-hdr"><h2 class="sec-title">Hospitality &amp; VIP Packages</h2></div>
+    <p style="font-size:.87rem;color:var(--muted);max-width:540px;margin-bottom:2rem;line-height:1.7">Elevate your matchday with exclusive hospitality. From premium lounge access to fully hosted executive suites — redefine the beautiful game.</p>
+    <div class="vip-grid" id="vip-grid"></div>
+  </div>
+  <footer>© 2026 PitchElite · Premium Football Tickets · All rights reserved</footer>
+</div>
+
+<!-- ═══════ MY TICKETS PAGE ═══════ -->
+<div id="page-tickets" class="page">
+  <nav>
+    <div class="logo" onclick="goPage('home')">Pitch<span>Elite</span></div>
+    <ul class="nav-links">
+      <li><a onclick="goPage('home')">Fixtures</a></li>
+      <li><a onclick="goPage('vip')">Hospitality</a></li>
+      <li><a class="active" onclick="goPage('tickets')">My Tickets</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="goPage('tickets')">🎟 <span id="cbadge3" class="cbadge hide">0</span></button>
+      <div id="ua-tickets">
+        <button class="btn-o" onclick="openAuth('login')">Sign In</button>
+        <button class="btn-p" onclick="openAuth('register')">Register</button>
+      </div>
+      <div id="up-tickets" class="hide">
+        <div class="upill" onclick="logout()"><span class="un" id="un-tickets"></span><span style="font-size:.65rem;color:var(--muted)">Sign out</span></div>
+      </div>
+    </div>
+  </nav>
+  <div class="section">
+    <div class="sec-hdr">
+      <h2 class="sec-title">My Tickets</h2>
+      <button class="btn-p" onclick="goPage('home')">Browse Fixtures</button>
+    </div>
+    <div id="tickets-list"></div>
+  </div>
+  <footer>© 2026 PitchElite · Premium Football Tickets · All rights reserved</footer>
+</div>
+
+<!-- ═══════ BOOKING MODAL ═══════ -->
+<div class="overlay" id="modal-booking">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mhdr-info">
+        <p class="mhdr-comp" id="m-comp"></p>
+        <h3 class="mhdr-title" id="m-title"></h3>
+        <p class="mhdr-meta" id="m-meta"></p>
+      </div>
+      <button class="mcls" onclick="closeModal('modal-booking')">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="steps">
+        <button class="step-btn active" id="sb1">1. Seats</button>
+        <button class="step-btn" id="sb2">2. Seat Map</button>
+        <button class="step-btn" id="sb3">3. Payment</button>
+        <button class="step-btn" id="sb4">4. Confirm</button>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="step-panel active" id="bp1">
+        <p style="font-size:.67rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem">Select Stand</p>
+        <div class="stands-grid" id="stands-grid"></div>
+        <div class="qty-row">
+          <span class="qty-lbl">Tickets</span>
+          <div class="qty-ctrl">
+            <button class="qbtn" onclick="chgQty(-1)">−</button>
+            <span class="qval" id="qty-disp">1</span>
+            <button class="qbtn" onclick="chgQty(1)">+</button>
+          </div>
+          <span style="font-size:.7rem;color:var(--muted);margin-left:.4rem">Max 10</span>
+        </div>
+        <div class="summary" id="sum1"></div>
+        <button class="big-btn" onclick="goStep(2)">View Seat Map →</button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-panel" id="bp2">
+        <div class="seat-map-wrap" id="seat-map-el"></div>
+        <div class="map-legend">
+          <div class="map-key"><div class="map-dot" style="background:var(--gold)"></div>Your section</div>
+          <div class="map-key"><div class="map-dot" style="background:var(--green)"></div>Available</div>
+          <div class="map-key"><div class="map-dot" style="background:#3A4050"></div>Unavailable</div>
+        </div>
+        <p id="map-note" style="font-size:.76rem;color:var(--muted);margin-bottom:.95rem;line-height:1.5"></p>
+        <div class="summary" id="sum2"></div>
+        <button class="big-btn" onclick="goStep(3)">Continue to Payment →</button>
+        <button class="back-btn" onclick="goStep(1)">← Back</button>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-panel" id="bp3">
+        <p style="font-size:.67rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem">Choose Payment Method</p>
+        <div class="pay-methods" id="pay-methods-grid"></div>
+        <div class="gw-info" id="gw-info"></div>
+        <div class="form-row full"><div class="field"><label>Full Name</label><input id="p-name" placeholder="John Okafor"><div class="ferr" id="err-name">Name is required</div></div></div>
+        <div class="form-row full"><div class="field"><label>Email Address</label><input type="email" id="p-email" placeholder="john@example.com"><div class="ferr" id="err-email">Valid email required</div></div></div>
+        <div class="form-row full"><div class="field"><label>Phone Number</label><input type="tel" id="p-phone" placeholder="+234 801 234 5678"></div></div>
+        <div class="summary" id="sum3"></div>
+        <button class="big-btn" id="pay-btn" onclick="initiatePayment()">Pay Now</button>
+        <button class="back-btn" onclick="goStep(2)">← Back</button>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-panel" id="bp4">
+        <div class="confirm-box">
+          <div class="confirm-icon">✓</div>
+          <h3 class="confirm-title">Booking Confirmed!</h3>
+          <p class="confirm-sub">Your tickets are reserved. A confirmation has been sent to<br><span id="conf-email" style="color:var(--gold)"></span></p>
+          <div class="ticket-ref" id="conf-ref"></div>
+          <div id="conf-qr" style="display:flex;justify-content:center;margin-bottom:1rem"></div>
+          <div style="display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap">
+            <button class="btn-p" style="font-size:.78rem;padding:.55rem 1.1rem" onclick="closeModal('modal-booking');goPage('tickets')">View My Tickets</button>
+            <button class="btn-o" style="font-size:.78rem;padding:.55rem 1.1rem" id="dl-pdf-btn">Download PDF Ticket</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ AUTH MODAL ═══════ -->
+<div class="overlay" id="modal-auth">
+  <div class="modal" style="max-width:430px">
+    <div class="mhdr">
+      <div class="mhdr-info">
+        <h3 class="mhdr-title">Welcome to PitchElite</h3>
+        <p class="mhdr-meta">Sign in to manage your tickets</p>
+      </div>
+      <button class="mcls" onclick="closeModal('modal-auth')">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="at-login" onclick="switchAuth('login')">Sign In</button>
+        <button class="auth-tab" id="at-register" onclick="switchAuth('register')">Register</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-panel active" id="ap-login">
+        <div class="form-row full"><div class="field"><label>Email Address</label><input type="email" id="l-email" placeholder="you@example.com"></div></div>
+        <div class="form-row full"><div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••"></div></div>
+        <div class="ferr" id="login-err" style="display:none;margin-bottom:.7rem"></div>
+        <button class="big-btn" onclick="doLogin()">Sign In</button>
+        <p style="font-size:.73rem;color:var(--muted);text-align:center;margin-top:.7rem;cursor:pointer" onclick="switchAuth('register')">Don't have an account? <span style="color:var(--gold)">Register</span></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-panel" id="ap-register">
+        <div class="form-row">
+          <div class="field"><label>First Name</label><input id="r-fname" placeholder="Emeka"></div>
+          <div class="field"><label>Last Name</label><input id="r-lname" placeholder="Obi"></div>
+        </div>
+        <div class="form-row full"><div class="field"><label>Email Address</label><input type="email" id="r-email" placeholder="emeka@example.com"></div></div>
+        <div class="form-row full"><div class="field"><label>Password</label><input type="password" id="r-pass" placeholder="Minimum 8 characters"></div></div>
+        <div class="form-row full">
+          <div class="field"><label>Country</label>
+            <select id="r-country">
+              <option value="NG">🇳🇬 Nigeria</option><option value="GB">🇬🇧 United Kingdom</option>
+              <option value="US">🇺🇸 United States</option><option value="GH">🇬🇭 Ghana</option>
+              <option value="KE">🇰🇪 Kenya</option><option value="ZA">🇿🇦 South Africa</option>
+              <option value="AE">🇦🇪 UAE</option><option value="DE">🇩🇪 Germany</option>
+              <option value="FR">🇫🇷 France</option><option value="ES">🇪🇸 Spain</option>
+              <option value="BR">🇧🇷 Brazil</option><option value="IN">🇮🇳 India</option>
+              <option value="AU">🇦🇺 Australia</option><option value="CA">🇨🇦 Canada</option>
+            </select>
+          </div>
+        </div>
+        <div class="ferr" id="reg-err" style="display:none;margin-bottom:.7rem"></div>
+        <button class="big-btn" onclick="doRegister()">Create Account</button>
+        <p style="font-size:.73rem;color:var(--muted);text-align:center;margin-top:.7rem;cursor:pointer" onclick="switchAuth('login')">Already have an account? <span style="color:var(--gold)">Sign In</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG — edit these
+// ══════════════════════════════════════════════
+const PAYSTACK_KEY   = localStorage.getItem('pe_ps_key')  || 'pk_test_YOUR_PAYSTACK_KEY';
+const BOOKING_FEE    = 0.05;   // 5%
+const MAX_TICKETS    = 10;
+
+// ══════════════════════════════════════════════
+// MATCHES DATA
+// ══════════════════════════════════════════════
+const MATCHES = [
+  {id:0,home:'Real Madrid',away:'Arsenal',hi:'RMA',ai:'ARS',hc:'#FEBE10',ac:'#EF0107',comp:'Champions League',key:'ucl',date:'29 Apr 2026',month:'Apr',time:'20:00',venue:'Wembley Stadium',price:285,seats:820},
+  {id:1,home:'Arsenal',away:'Man City',hi:'ARS',ai:'MCI',hc:'#EF0107',ac:'#6CABDD',comp:'Premier League',key:'pl',date:'12 Apr 2026',month:'Apr',time:'16:30',venue:'Emirates Stadium',price:89,seats:1240},
+  {id:2,home:'Liverpool',away:'Chelsea',hi:'LIV',ai:'CHE',hc:'#C8102E',ac:'#034694',comp:'Premier League',key:'pl',date:'15 Apr 2026',month:'Apr',time:'20:00',venue:'Anfield',price:75,seats:1560},
+  {id:3,home:'Man United',away:'Tottenham',hi:'MUN',ai:'TOT',hc:'#DA020C',ac:'#132257',comp:'Premier League',key:'pl',date:'19 Apr 2026',month:'Apr',time:'15:00',venue:'Old Trafford',price:68,seats:1980},
+  {id:4,home:'Bayern Munich',away:'PSG',hi:'FCB',ai:'PSG',hc:'#DC052D',ac:'#004170',comp:'Champions League',key:'ucl',date:'22 Apr 2026',month:'Apr',time:'20:00',venue:'Allianz Arena',price:195,seats:600},
+  {id:5,home:'Barcelona',away:'Inter Milan',hi:'BAR',ai:'INT',hc:'#A50044',ac:'#010E80',comp:'Champions League',key:'ucl',date:'23 Apr 2026',month:'Apr',time:'20:00',venue:'Camp Nou',price:210,seats:450},
+  {id:6,home:'Newcastle',away:'Aston Villa',hi:'NEW',ai:'AVL',hc:'#241F20',ac:'#95BFE5',comp:'Premier League',key:'pl',date:'26 Apr 2026',month:'Apr',time:'15:00',venue:"St James' Park",price:55,seats:2200},
+  {id:7,home:'Man City',away:'Real Madrid',hi:'MCI',ai:'RMA',hc:'#6CABDD',ac:'#FEBE10',comp:'Champions League',key:'ucl',date:'6 May 2026',month:'May',time:'20:00',venue:'Etihad Stadium',price:245,seats:380},
+  {id:8,home:'Chelsea',away:'Arsenal',hi:'CHE',ai:'ARS',hc:'#034694',ac:'#EF0107',comp:'Premier League',key:'pl',date:'10 May 2026',month:'May',time:'16:30',venue:'Stamford Bridge',price:92,seats:1100},
+  {id:9,home:'Atletico Madrid',away:'Dortmund',hi:'ATL',ai:'BVB',hc:'#CB3524',ac:'#FDE100',comp:'Champions League',key:'ucl',date:'14 May 2026',month:'May',time:'20:00',venue:'Metropolitano',price:175,seats:720},
+  {id:10,home:'Real Sociedad',away:'Villarreal',hi:'RSO',ai:'VIL',hc:'#0067B1',ac:'#FFD700',comp:'La Liga',key:'ll',date:'17 May 2026',month:'May',time:'21:00',venue:'Reale Arena',price:48,seats:1800},
+  {id:11,home:'Bayer Leverkusen',away:'Stuttgart',hi:'B04',ai:'VFB',hc:'#E32221',ac:'#E32221',comp:'Bundesliga',key:'bl',date:'20 May 2026',month:'May',time:'18:30',venue:'BayArena',price:62,seats:950},
+];
+
+const STANDS = [
+  {name:'Lower Tier',  zone:'lower',     mod:1.00, cap:200},
+  {name:'Upper Tier',  zone:'upper',     mod:0.75, cap:350},
+  {name:'Corporate Box',zone:'corporate',mod:2.50, cap:20},
+  {name:'Family Section',zone:'family',  mod:0.85, cap:120},
+  {name:'Away End',    zone:'away',      mod:0.90, cap:80},
+];
+
+const VIP_PKGS = [
+  {name:'Club Lounge', price:'£195', per:'per person', color:'#1D9E75', badge:'Popular', bc:'vib-pop', prem:false,
+   desc:'Pre-match lounge with complimentary food and drinks throughout.',
+   perks:['Lounge access (2hrs pre-match)','3-course hospitality dining','Complimentary bar','Premium padded seating']},
+  {name:'Executive Suite', price:'£3,200', per:'per suite', color:'#B8973A', badge:'Exclusive', bc:'vib-ex', prem:true,
+   desc:'Private suite for up to 12 guests with dedicated host and chef.',
+   perks:['Private 12-person suite','Personal dedicated host','Chef-prepared menu','Matchday programme & gifts']},
+  {name:'Pitch-Side', price:'£495', per:'per person', color:'#8B95A8', badge:null, bc:'', prem:false,
+   desc:'Premium seats on the touchline with full platinum service.',
+   perks:['Front-row pitch-side seats','Champagne service','Player meet & greet (selected)','Luxury gift bag']},
+  {name:"Director's Box", price:'£695', per:'per person', color:'#B8973A', badge:'Limited', bc:'vib-ex', prem:true,
+   desc:'The pinnacle of football hospitality in the prestigious directors box.',
+   perks:["Director's lounge access",'Gourmet 5-course dinner','Wine pairing','Framed matchday print']},
+  {name:'Family Package', price:'£120', per:'per family', color:'#1D9E75', badge:'Best Value', bc:'vib-pop', prem:false,
+   desc:'2 adults + 2 children in the dedicated family section.',
+   perks:['4 seats in family section','Kids activity pack','Dedicated facilities','Free children programme']},
+  {name:'Away Supporters', price:'£65', per:'per person', color:'#CB3524', badge:null, bc:'', prem:false,
+   desc:'Join the away end with fellow supporters for an electric atmosphere.',
+   perks:['Away end seating','Fan zone access','Official away scarf','Supporter guide map']},
+];
+
+// ══════════════════════════════════════════════
+// PAYMENT METHODS
+// ══════════════════════════════════════════════
+const PAYMENT_METHODS = [
+  {id:'paystack',    icon:'🔵', name:'Paystack',     note:'Cards, Bank, USSD', avail:true},
+  {id:'stripe',      icon:'💳', name:'Stripe',        note:'Global card & wallet', avail:true},
+  {id:'flutterwave', icon:'🦋', name:'Flutterwave',   note:'Pan-Africa & beyond', avail:true},
+  {id:'paypal',      icon:'🅿️', name:'PayPal',        note:'150+ countries', avail:false},
+  {id:'bank',        icon:'🏦', name:'Bank Transfer',  note:'Manual verify', avail:false},
+  {id:'crypto',      icon:'₿',  name:'Crypto',         note:'BTC, ETH, USDT', avail:false},
+  {id:'momo',        icon:'📱', name:'Mobile Money',   note:'MTN, Airtel, M-Pesa', avail:false},
+  {id:'klarna',      icon:'🛍', name:'Klarna',          note:'Buy now, pay later', avail:false},
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let currentTab  = 'all';
+let selStand    = 0;
+let qty         = 1;
+let selGateway  = 'paystack';
+let currentMatchId = null;
+let currentUser = JSON.parse(localStorage.getItem('pe_user') || 'null');
+let myTickets   = JSON.parse(localStorage.getItem('pe_tickets') || '[]');
+let users       = JSON.parse(localStorage.getItem('pe_users') || '[]');
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function goPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  if (p === 'tickets') renderTickets();
+  window.scrollTo(0, 0);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function switchTab(el, k) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = k;
+  renderCards();
+}
+
+// ══════════════════════════════════════════════
+// MATCH CARDS
+// ══════════════════════════════════════════════
+function renderCards() {
+  const comp   = document.getElementById('f-comp').value;
+  const month  = document.getElementById('f-month').value;
+  const price  = document.getElementById('f-price').value;
+  const sort   = document.getElementById('f-sort').value;
+
+  let filtered = MATCHES.filter(m => {
+    if (currentTab !== 'all' && m.key !== currentTab) return false;
+    if (comp  && m.key   !== comp)  return false;
+    if (month && m.month !== month) return false;
+    if (price === 'low'  && m.price >= 100)              return false;
+    if (price === 'mid'  && (m.price < 100 || m.price > 200)) return false;
+    if (price === 'high' && m.price <= 200)              return false;
+    return true;
+  });
+
+  if (sort === 'price-asc')  filtered.sort((a,b) => a.price - b.price);
+  if (sort === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+
+  const grid = document.getElementById('matches-grid');
+  const noR  = document.getElementById('no-results');
+  const rc   = document.getElementById('results-count');
+  rc.textContent = filtered.length + ' fixture' + (filtered.length !== 1 ? 's' : '');
+
+  if (!filtered.length) { grid.innerHTML = ''; noR.classList.remove('hide'); return; }
+  noR.classList.add('hide');
+
+  grid.innerHTML = filtered.map(m => {
+    const low = m.seats < 100;
+    return `<div class="mcard" onclick="openBooking(${m.id})">
+      <div class="mc-top">
+        <span class="comp-badge">${m.comp}</span>
+        <span class="mc-date">${m.date}</span>
+      </div>
+      <div class="mc-body">
+        <div class="matchup">
+          <div class="team">
+            <div class="crest" style="background:${m.hc}18;color:${m.hc};border-color:${m.hc}38">${m.hi}</div>
+            <span class="tname">${m.home}</span>
+          </div>
+          <span class="vs">vs</span>
+          <div class="team">
+            <div class="crest" style="background:${m.ac}18;color:${m.ac};border-color:${m.ac}38">${m.ai}</div>
+            <span class="tname">${m.away}</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div><p class="ml">Kickoff</p><p class="mv">${m.time}</p></div>
+          <div><p class="ml">Venue</p><p class="mv" style="font-size:.7rem">${m.venue}</p></div>
+        </div>
+        <div class="mc-foot">
+          <div>
+            <p class="pl">From</p>
+            <p class="pv">£${m.price}</p>
+            <p class="${low?'avail-low':'avail-ok'}">${low?'⚡ Low availability':m.seats+' available'}</p>
+          </div>
+          <button class="cta-sm">Buy Tickets</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// BOOKING MODAL
+// ══════════════════════════════════════════════
+function openBooking(id) {
+  if (!currentUser) {
+    openAuth('register');
+    notify('Please sign in to book tickets', 'warn');
+    return;
+  }
+  currentMatchId = id;
+  selStand = 0;
+  qty = 1;
+  selGateway = 'paystack';
+
+  const m = MATCHES.find(x => x.id === id);
+  document.getElementById('m-comp').textContent  = m.comp;
+  document.getElementById('m-title').textContent = m.home + ' vs ' + m.away;
+  document.getElementById('m-meta').textContent  = m.venue + ' · ' + m.date + ' · ' + m.time + ' KO';
+  document.getElementById('p-email').value = currentUser.email || '';
+  document.getElementById('p-name').value  = currentUser.name || '';
+
+  buildStands(m);
+  buildPayMethods();
+  updateSummaries();
+  goStep(1);
+  document.getElementById('modal-booking').classList.add('open');
+}
+
+function buildStands(m) {
+  document.getElementById('stands-grid').innerHTML = STANDS.map((s, i) => {
+    const p = Math.round(m.price * s.mod);
+    const avail = Math.floor(s.cap * (0.3 + Math.random() * 0.5));
+    return `<div class="stand${i===0?' sel':''}" onclick="selSt(${i},this)">
+      <div class="sname">${s.name}</div>
+      <div class="sprice">£${p}</div>
+      <div class="savail">${avail} seats</div>
+    </div>`;
+  }).join('');
+}
+
+function selSt(i, el) {
+  selStand = i;
+  document.querySelectorAll('.stand').forEach(s => s.classList.remove('sel'));
+  el.classList.add('sel');
+  updateSummaries();
+}
+
+function chgQty(d) {
+  qty = Math.max(1, Math.min(MAX_TICKETS, qty + d));
+  document.getElementById('qty-disp').textContent = qty;
+  updateSummaries();
+}
+
+function updateSummaries() {
+  const m     = MATCHES.find(x => x.id === currentMatchId);
+  if (!m) return;
+  const unit  = Math.round(m.price * STANDS[selStand].mod);
+  const fee   = Math.round(unit * qty * BOOKING_FEE);
+  const total = unit * qty + fee;
+  const html  = `
+    <div class="sum-row"><span>Ticket (${STANDS[selStand].name})</span><span>£${unit}</span></div>
+    <div class="sum-row"><span>Quantity</span><span>× ${qty}</span></div>
+    <div class="sum-row"><span>Booking fee (5%)</span><span>£${fee}</span></div>
+    <div class="sum-row tot"><span>Total</span><span>£${total}</span></div>`;
+  ['sum1','sum2','sum3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+  const mapNote = document.getElementById('map-note');
+  if (mapNote) mapNote.textContent = STANDS[selStand].name + ' · ' + qty + ' ticket' + (qty > 1 ? 's' : '') + ' · Total £' + total;
+  const payBtn = document.getElementById('pay-btn');
+  if (payBtn) payBtn.textContent = 'Pay Now — £' + total;
+}
+
+function buildPayMethods() {
+  document.getElementById('pay-methods-grid').innerHTML = PAYMENT_METHODS.map(pm => `
+    <div class="pm${pm.id===selGateway?' sel':''}${!pm.avail?' unavail':''}"
+         onclick="${pm.avail ? "selGW('" + pm.id + "',this)" : ''}" title="${!pm.avail?'Coming soon':''}">
+      <span class="pm-icon">${pm.icon}</span>
+      <div class="pm-name">${pm.name}</div>
+      <div class="pm-note">${!pm.avail?'Coming soon':pm.note}</div>
+    </div>`).join('');
+  updateGWInfo();
+}
+
+function selGW(id, el) {
+  selGateway = id;
+  document.querySelectorAll('.pm').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  updateGWInfo();
+}
+
+function updateGWInfo() {
+  const info = {
+    paystack:    '🔵 <strong style="color:var(--green)">Paystack</strong> — Pay with card, bank transfer, USSD, or mobile money. Best for Nigeria & Africa.',
+    stripe:      '💳 <strong style="color:var(--green)">Stripe</strong> — Global card payments. Apple Pay & Google Pay supported worldwide.',
+    flutterwave: '🦋 <strong style="color:var(--green)">Flutterwave</strong> — Pan-African payments. Cards, mobile money, bank transfers across 30+ countries.',
+  };
+  const el = document.getElementById('gw-info');
+  if (el) el.innerHTML = info[selGateway] || 'Select a payment method above.';
+}
+
+function goStep(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('bp' + i).classList.toggle('active', i === n);
+    const b = document.getElementById('sb' + i);
+    b.classList.remove('active', 'done');
+    if (i === n) b.classList.add('active');
+    else if (i < n) b.classList.add('done');
+  });
+  if (n === 2) {
+    const zone = STANDS[selStand].zone;
+    const m    = MATCHES.find(x => x.id === currentMatchId);
+    document.getElementById('seat-map-el').innerHTML = buildSVGMap(m, zone);
+    updateSummaries();
+  }
+  if (n === 3) { buildPayMethods(); updateSummaries(); }
+}
+
+// ══════════════════════════════════════════════
+// SEAT MAP SVG
+// ══════════════════════════════════════════════
+function buildSVGMap(match, selectedZone) {
+  const dots = (cx, cy, rx, ry, count, zone) => {
+    let d = '';
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * 2 * Math.PI;
+      const x = cx + rx * Math.cos(a);
+      const y = cy + ry * Math.sin(a);
+      const taken = Math.random() < 0.25;
+      const fill  = taken ? '#2D3340' : (zone === selectedZone ? 'var(--gold)' : 'var(--green)');
+      d += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${fill}" opacity="${taken?.45:.82}"/>`;
+    }
+    return d;
+  };
+  return `<svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" style="background:#0A0C10">
+    <text x="250" y="22" text-anchor="middle" fill="#555" font-size="8" font-family="DM Sans,sans-serif" letter-spacing="2">${match.venue.toUpperCase()}</text>
+    <rect x="165" y="108" width="170" height="108" rx="4" fill="none" stroke="var(--green)" stroke-width="1.5" opacity=".6"/>
+    <line x1="250" y1="108" x2="250" y2="216" stroke="var(--green)" stroke-width=".8" opacity=".35"/>
+    <circle cx="250" cy="162" r="18" fill="none" stroke="var(--green)" stroke-width=".8" opacity=".35"/>
+    <text x="250" y="167" text-anchor="middle" fill="var(--green)" font-size="7" opacity=".45" font-family="DM Sans">PITCH</text>
+    <ellipse cx="250" cy="162" rx="228" ry="146" fill="none"
+      stroke="${selectedZone==='upper'?'var(--gold)':'#1D9E75'}"
+      stroke-width="${selectedZone==='upper'?2.5:1}" opacity="${selectedZone==='upper'?1:.4}"/>
+    ${dots(250,162,195,122,44,'upper')}
+    <ellipse cx="250" cy="162" rx="152" ry="98" fill="none"
+      stroke="${selectedZone==='lower'?'var(--gold)':'#1D9E75'}"
+      stroke-width="${selectedZone==='lower'?2.5:1}" opacity="${selectedZone==='lower'?1:.4}"/>
+    ${dots(250,162,127,78,30,'lower')}
+    <rect x="388" y="55" width="82" height="48" rx="3"
+      fill="${selectedZone==='corporate'?'rgba(184,151,58,.15)':'rgba(50,55,70,.3)'}"
+      stroke="${selectedZone==='corporate'?'var(--gold)':'#404550'}"
+      stroke-width="${selectedZone==='corporate'?2:1}"/>
+    <text x="429" y="76" text-anchor="middle" fill="${selectedZone==='corporate'?'var(--gold)':'#555'}" font-size="7.5" font-family="DM Sans">CORP BOX</text>
+    <rect x="30" y="55" width="82" height="48" rx="3"
+      fill="${selectedZone==='away'?'rgba(184,151,58,.15)':'rgba(50,55,70,.3)'}"
+      stroke="${selectedZone==='away'?'var(--gold)':'#404550'}"
+      stroke-width="${selectedZone==='away'?2:1}"/>
+    <text x="71" y="76" text-anchor="middle" fill="${selectedZone==='away'?'var(--gold)':'#555'}" font-size="7.5" font-family="DM Sans">AWAY END</text>
+    <rect x="165" y="265" width="170" height="30" rx="3"
+      fill="${selectedZone==='family'?'rgba(184,151,58,.15)':'rgba(50,55,70,.3)'}"
+      stroke="${selectedZone==='family'?'var(--gold)':'#404550'}"
+      stroke-width="${selectedZone==='family'?2:1}"/>
+    <text x="250" y="284" text-anchor="middle" fill="${selectedZone==='family'?'var(--gold)':'#555'}" font-size="7.5" font-family="DM Sans">FAMILY SECTION</text>
+    <text x="250" y="310" text-anchor="middle" fill="${selectedZone==='upper'?'var(--gold)':'#3a4050'}" font-size="8" font-family="DM Sans">UPPER TIER</text>
+    <text x="15" y="166" fill="#333" font-size="9" font-family="DM Sans">W</text>
+    <text x="478" y="166" fill="#333" font-size="9" font-family="DM Sans">E</text>
+  </svg>`;
+}
+
+// ══════════════════════════════════════════════
+// PAYMENT
+// ══════════════════════════════════════════════
+function initiatePayment() {
+  const name  = document.getElementById('p-name').value.trim();
+  const email = document.getElementById('p-email').value.trim();
+
+  // Validate
+  let ok = true;
+  const errName  = document.getElementById('err-name');
+  const errEmail = document.getElementById('err-email');
+  errName.style.display  = 'none';
+  errEmail.style.display = 'none';
+  if (!name)             { errName.style.display  = 'block'; ok = false; }
+  if (!email.includes('@')) { errEmail.style.display = 'block'; ok = false; }
+  if (!ok) return;
+
+  const m     = MATCHES.find(x => x.id === currentMatchId);
+  const unit  = Math.round(m.price * STANDS[selStand].mod);
+  const fee   = Math.round(unit * qty * BOOKING_FEE);
+  const total = unit * qty + fee;
+  const ref   = 'PE-' + Date.now() + '-' + Math.random().toString(36).substring(2,7).toUpperCase();
+
+  if (selGateway === 'paystack') {
+    if (PAYSTACK_KEY === 'pk_test_YOUR_PAYSTACK_KEY') {
+      simulatePay(ref, name, email, m, unit, total);
+      return;
+    }
+    const handler = window.PaystackPop.setup({
+      key:      PAYSTACK_KEY,
+      email:    email,
+      amount:   total * 100,
+      currency: 'NGN',
+      ref:      ref,
+      metadata: { custom_fields:[{display_name:'Match',variable_name:'match',value:m.home+' vs '+m.away}] },
+      callback: r => onPaySuccess(r.reference, name, email, m, unit, total),
+      onClose:  () => notify('Payment window closed', 'warn'),
+    });
+    handler.openIframe();
+
+  } else if (selGateway === 'stripe') {
+    notify('Stripe: configure your Stripe publishable key and create a PaymentIntent on your server. See stripe.com/docs', 'warn');
+
+  } else if (selGateway === 'flutterwave') {
+    notify('Flutterwave: add your FLW public key in the config. See developer.flutterwave.com', 'warn');
+
+  } else {
+    simulatePay(ref, name, email, m, unit, total);
+  }
+}
+
+function simulatePay(ref, name, email, m, unit, total) {
+  const btn = document.getElementById('pay-btn');
+  btn.disabled    = true;
+  btn.textContent = 'Processing…';
+  setTimeout(() => {
+    btn.disabled    = false;
+    btn.textContent = 'Pay Now — £' + total;
+    onPaySuccess(ref, name, email, m, unit, total);
+  }, 1800);
+}
+
+function onPaySuccess(ref, name, email, m, unit, total) {
+  const ticket = {
+    ref, payment_ref: ref,
+    match: m.home + ' vs ' + m.away,
+    home: m.home, away: m.away,
+    comp: m.comp, date: m.date, time: m.time, venue: m.venue,
+    stand: STANDS[selStand].name, qty, unit,
+    total, currency: 'GBP', symbol: '£',
+    name, email,
+    ticket_status: 'active', payment_status: 'confirmed',
+    bookedAt: new Date().toISOString(),
+  };
+  myTickets.unshift(ticket);
+  localStorage.setItem('pe_tickets', JSON.stringify(myTickets));
+  updateCartBadges();
+
+  document.getElementById('conf-email').textContent = email;
+  document.getElementById('conf-ref').textContent   = 'Booking Ref: ' + ref;
+
+  // QR code
+  const qrEl = document.getElementById('conf-qr');
+  qrEl.innerHTML = '';
+  try {
+    new QRCode(qrEl, { text:'PITCHELITE:'+ref, width:110, height:110, colorDark:'#B8973A', colorLight:'#0F1623' });
+  } catch(e) {}
+
+  document.getElementById('dl-pdf-btn').onclick = () => downloadPDF(ticket);
+  goStep(4);
+  notify('Booking confirmed!', 'ok');
+}
+
+// ══════════════════════════════════════════════
+// PDF TICKET
+// ══════════════════════════════════════════════
+function downloadPDF(ticket) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:[148,105] });
+
+  doc.setFillColor(15,22,35);     doc.rect(0,0,148,105,'F');
+  doc.setFillColor(184,151,58);   doc.rect(0,0,5,105,'F');
+  doc.setDrawColor(50,60,80);     doc.setLineDashPattern([2,2],0);
+  doc.line(110,4,110,101);        doc.setLineDashPattern([],0);
+
+  doc.setTextColor(184,151,58);   doc.setFontSize(9);   doc.setFont('helvetica','bold');
+  doc.text('PITCHELITE',10,12);
+  doc.setTextColor(139,149,168);  doc.setFontSize(5.5); doc.setFont('helvetica','normal');
+  doc.text('PREMIUM FOOTBALL TICKETS',10,17);
+
+  doc.setTextColor(184,151,58);   doc.setFontSize(6.5);
+  doc.text(ticket.comp.toUpperCase(),10,26);
+
+  doc.setTextColor(232,237,245);  doc.setFontSize(13);  doc.setFont('helvetica','bold');
+  doc.text(ticket.home,10,36);
+  doc.setFontSize(8);  doc.setTextColor(139,149,168); doc.text('vs',10,43);
+  doc.setFontSize(13); doc.setTextColor(232,237,245); doc.text(ticket.away,10,51);
+
+  doc.setDrawColor(184,151,58);   doc.setLineWidth(.3); doc.line(10,55,105,55);
+
+  const details = [
+    ['DATE',ticket.date], ['TIME',ticket.time+' KO'],
+    ['VENUE',ticket.venue], ['STAND',ticket.stand],
+    ['TICKETS',String(ticket.qty)], ['TOTAL','£'+ticket.total],
+  ];
+  details.forEach(([lbl,val],i) => {
+    const col=i<3?0:1, row=i%3, x=10+col*50, y=63+row*12;
+    doc.setTextColor(139,149,168); doc.setFontSize(5);   doc.setFont('helvetica','normal'); doc.text(lbl,x,y);
+    doc.setTextColor(232,237,245); doc.setFontSize(7);   doc.setFont('helvetica','bold');   doc.text((val||'').substring(0,22),x,y+5);
+  });
+
+  doc.setTextColor(184,151,58); doc.setFontSize(5.5); doc.setFont('helvetica','bold');
+  doc.text('BOOKING REF',115,18);
+  doc.setFontSize(7); doc.text(ticket.ref,115,25);
+
+  doc.setTextColor(139,149,168); doc.setFontSize(5); doc.setFont('helvetica','normal'); doc.text('HOLDER',115,36);
+  doc.setTextColor(232,237,245); doc.setFontSize(6.5); doc.setFont('helvetica','bold');
+  doc.text(doc.splitTextToSize(ticket.name,32),115,43);
+
+  doc.setTextColor(139,149,168); doc.setFontSize(5); doc.setFont('helvetica','normal'); doc.text('SECTION',115,57);
+  doc.setTextColor(232,237,245); doc.setFontSize(6.5); doc.setFont('helvetica','bold'); doc.text(ticket.stand,115,63);
+
+  doc.setFillColor(22,28,40); doc.rect(113,67,32,28,'F');
+  doc.setDrawColor(184,151,58); doc.setLineWidth(.4); doc.rect(113,67,32,28);
+  doc.setTextColor(184,151,58); doc.setFontSize(4.5); doc.setFont('helvetica','normal');
+  doc.text('SCAN AT GATE',129,74,{align:'center'});
+  doc.setFontSize(3.8); doc.text(ticket.ref.substring(0,20),129,80,{align:'center'});
+  doc.setTextColor(139,149,168); doc.setFontSize(3.5);
+  doc.text('Present at entrance',129,87,{align:'center'});
+
+  doc.setTextColor(55,65,80); doc.setFontSize(4.2); doc.setFont('helvetica','normal');
+  doc.text('Non-transferable. Valid for one entry. PitchElite · support@pitchelite.com',10,102);
+
+  doc.save('PitchElite-Ticket-'+ticket.ref+'.pdf');
+  notify('PDF downloaded!', 'ok');
+}
+
+// ══════════════════════════════════════════════
+// MY TICKETS
+// ══════════════════════════════════════════════
+function renderTickets() {
+  const el = document.getElementById('tickets-list');
+  if (!myTickets.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🎟</div><p class="empty-t">No tickets yet</p><p class="empty-s">Browse upcoming fixtures and secure your seats.</p></div>`;
+    return;
+  }
+  el.innerHTML = '<div class="tkt-list">' + myTickets.map((t, i) => {
+    const st = t.ticket_status || 'active';
+    const sc = st === 'active' ? 'st-active' : st === 'used' ? 'st-used' : 'st-pending';
+    const sl = st === 'active' ? 'Valid' : st === 'used' ? 'Used' : 'Pending';
+    const sym = t.symbol || '£';
+    return `<div class="tkt">
+      <div class="tkt-top">
+        <div class="tkt-qr" id="tqr-${i}"></div>
+        <div class="tkt-info">
+          <p class="tkt-comp">${t.comp}</p>
+          <p class="tkt-match">${t.match}</p>
+          <p class="tkt-meta">${t.venue} · ${t.date} · ${t.time}<br>${t.stand} · ${t.qty} ticket${t.qty>1?'s':''}</p>
+        </div>
+        <div class="tkt-side">
+          <span class="tkt-status ${sc}">${sl}</span>
+          <button class="dl-btn" onclick="downloadPDF(myTickets[${i}])">Download PDF</button>
+        </div>
+      </div>
+      <div class="tkt-bar">
+        <div style="display:flex;gap:1.2rem;flex-wrap:wrap">
+          <div class="tsi"><span class="tsi-l">Stand</span><span class="tsi-v">${t.stand}</span></div>
+          <div class="tsi"><span class="tsi-l">Tickets</span><span class="tsi-v">${t.qty}</span></div>
+          <div class="tsi"><span class="tsi-l">Total Paid</span><span class="tsi-v">${sym}${t.total}</span></div>
+        </div>
+        <span class="tkt-ref">Ref: ${t.ref}</span>
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+
+  setTimeout(() => {
+    myTickets.forEach((t, i) => {
+      try {
+        new QRCode(document.getElementById('tqr-' + i), {
+          text: 'PITCHELITE:' + (t.ref || t.payment_ref),
+          width: 70, height: 70, colorDark: '#B8973A', colorLight: '#0F1623'
+        });
+      } catch(e) {}
+    });
+  }, 80);
+}
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+function openAuth(tab) {
+  switchAuth(tab);
+  document.getElementById('modal-auth').classList.add('open');
+}
+
+function switchAuth(tab) {
+  document.querySelectorAll('.auth-tab,.auth-panel').forEach(x => x.classList.remove('active'));
+  document.getElementById('at-' + tab).classList.add('active');
+  document.getElementById('ap-' + tab).classList.add('active');
+}
+
+function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.style.display = 'none';
+
+  const user = users.find(u => u.email === email && u.pass === btoa(pass));
+  if (!user) {
+    errEl.textContent    = 'Invalid email or password.';
+    errEl.style.display  = 'block';
+    return;
+  }
+  currentUser = { email: user.email, name: user.fname + ' ' + user.lname };
+  localStorage.setItem('pe_user', JSON.stringify(currentUser));
+  closeModal('modal-auth');
+  updateAuthUI();
+  notify('Welcome back, ' + user.fname + '!', 'ok');
+}
+
+function doRegister() {
+  const fname = document.getElementById('r-fname').value.trim();
+  const lname = document.getElementById('r-lname').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass  = document.getElementById('r-pass').value;
+  const errEl = document.getElementById('reg-err');
+  errEl.style.display = 'none';
+
+  if (!fname || !lname)        { errEl.textContent='Enter your full name.'; errEl.style.display='block'; return; }
+  if (!email.includes('@'))    { errEl.textContent='Enter a valid email.';  errEl.style.display='block'; return; }
+  if (pass.length < 8)         { errEl.textContent='Password min 8 chars.'; errEl.style.display='block'; return; }
+  if (users.find(u=>u.email===email)) { errEl.textContent='Email already registered.'; errEl.style.display='block'; return; }
+
+  users.push({ fname, lname, email, pass: btoa(pass) });
+  localStorage.setItem('pe_users', JSON.stringify(users));
+  currentUser = { email, name: fname + ' ' + lname };
+  localStorage.setItem('pe_user', JSON.stringify(currentUser));
+  closeModal('modal-auth');
+  updateAuthUI();
+  notify('Welcome, ' + fname + '!', 'ok');
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem('pe_user');
+  updateAuthUI();
+  notify('Signed out.', 'ok');
+}
+
+function updateAuthUI() {
+  const li = !!currentUser;
+  ['home','vip','tickets'].forEach(pg => {
+    document.getElementById('ua-' + pg)?.classList.toggle('hide', li);
+    document.getElementById('up-' + pg)?.classList.toggle('hide', !li);
+    const un = document.getElementById('un-' + pg);
+    if (un && currentUser) un.textContent = currentUser.name.split(' ')[0];
+  });
+}
+
+// ══════════════════════════════════════════════
+// VIP
+// ══════════════════════════════════════════════
+function renderVIP() {
+  document.getElementById('vip-grid').innerHTML = VIP_PKGS.map(p => `
+    <div class="vip-card${p.prem?' prem':''}">
+      <div class="vip-banner" style="background:${p.color}12;border-bottom:.5px solid ${p.color}26">
+        <span style="font-family:'Playfair Display',serif;font-size:1.8rem;color:${p.color};opacity:.28">VIP</span>
+        ${p.badge ? `<span class="vib ${p.bc}">${p.badge}</span>` : ''}
+      </div>
+      <div class="vip-body">
+        <h3 class="vip-name">${p.name}</h3>
+        <p class="vip-desc">${p.desc}</p>
+        <ul class="vip-perks">${p.perks.map(k => `<li>${k}</li>`).join('')}</ul>
+        <div class="vip-foot">
+          <div class="vip-price">${p.price}<span> ${p.per}</span></div>
+          <button class="btn-p" onclick="notify('Enquiry sent for ${p.name}!','ok')">Enquire</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════
+function updateCartBadges() {
+  const n = myTickets.length;
+  ['cbadge','cbadge2','cbadge3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (n > 0) { el.textContent = n; el.classList.remove('hide'); }
+    else el.classList.add('hide');
+  });
+}
+
+let _nt = null;
+function notify(msg, type) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.remove('err','ok');
+  if (type === 'err' || type === 'warn') n.classList.add('err');
+  if (type === 'ok') n.classList.add('ok');
+  n.classList.add('show');
+  clearTimeout(_nt);
+  _nt = setTimeout(() => n.classList.remove('show'), 3600);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+updateAuthUI();
+renderCards();
+renderVIP();
+updateCartBadges();
+</script>
+</body>
+</html>
